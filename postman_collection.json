@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a7f3c8e2-4b1d-4e9a-9c5b-1f2e3d4c5b6a",
     "name": "Volunteer Shift Hub API",
-    "description": "Postman v2.1 collection covering all 13 endpoints for /api/profiles and /api/listings plus 400, 404, 409, PATCH partial update, and mixed-case tag search examples.",
+    "description": "Postman v2.1 collection covering all 13 endpoints (with Lab 03 pagination) plus validation, PATCH null-rejection, tags: [] clearing, {} no-op, and 400/404/405/409 ErrorResponse examples.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -62,14 +62,24 @@
           ]
         },
         {
-          "name": "2. List All Organizer Profiles",
+          "name": "2. List All Organizer Profiles (Paginated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/profiles",
+              "raw": "{{baseUrl}}/api/profiles?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "profiles"]
+              "path": ["api", "profiles"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
             }
           },
           "response": [
@@ -83,7 +93,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"organizationName\": \"River Cleanup Collective\",\n    \"email\": \"river-team@example.test\",\n    \"mission\": \"Organizes riverside cleanups\",\n    \"tags\": [\"environment\"]\n  }\n]"
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"organizationName\": \"River Cleanup Collective\",\n      \"email\": \"river-team@example.test\",\n      \"mission\": \"Organizes riverside cleanups\",\n      \"tags\": [\"environment\"]\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
             }
           ]
         },
@@ -160,7 +170,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mission\": \"Restoring urban rivers, parks, and watersheds year-round.\",\n  \"email\": null\n}"
+              "raw": "{\n  \"mission\": \"Restoring urban rivers, parks, and watersheds year-round.\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
@@ -170,7 +180,7 @@
           },
           "response": [
             {
-              "name": "200 OK - Null/Omitted Fields Preserved",
+              "name": "200 OK - Omitted Fields Preserved",
               "status": "OK",
               "code": 200,
               "header": [
@@ -184,18 +194,26 @@
           ]
         },
         {
-          "name": "6. Search Organizer Profiles by Tag (Mixed Case)",
+          "name": "6. Search Organizer Profiles by Tag (Mixed Case, Paginated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/profiles/search?tag=EnViRoNmEnT",
+              "raw": "{{baseUrl}}/api/profiles/search?tag=EnViRoNmEnT&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "profiles", "search"],
               "query": [
                 {
                   "key": "tag",
                   "value": "EnViRoNmEnT"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
                 }
               ]
             }
@@ -211,7 +229,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"organizationName\": \"River Cleanup Collective\",\n    \"email\": \"team@rivercleanup.org\",\n    \"mission\": \"Restoring urban rivers, parks, and watersheds year-round.\",\n    \"tags\": [\"environment\", \"conservation\", \"rivers\"]\n  }\n]"
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"organizationName\": \"River Cleanup Collective\",\n      \"email\": \"team@rivercleanup.org\",\n      \"mission\": \"Restoring urban rivers, parks, and watersheds year-round.\",\n      \"tags\": [\"environment\", \"conservation\", \"rivers\"]\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
             }
           ]
         }
@@ -256,14 +274,24 @@
           ]
         },
         {
-          "name": "8. List All Volunteer Shift Listings",
+          "name": "8. List All Volunteer Shift Listings (Paginated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/listings",
+              "raw": "{{baseUrl}}/api/listings?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings"]
+              "path": ["api", "listings"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
             }
           },
           "response": [
@@ -277,7 +305,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Riverside sorting shift\",\n    \"description\": \"Saturday 09:00 at the east entrance\",\n    \"tags\": [\"cleanup\"],\n    \"ownerId\": 1\n  }\n]"
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"title\": \"Riverside sorting shift\",\n      \"description\": \"Saturday 09:00 at the east entrance\",\n      \"tags\": [\"cleanup\"],\n      \"ownerId\": 1\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
             }
           ]
         },
@@ -319,7 +347,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables, weigh bags, and load recycling bins.\",\n  \"tags\": [\"riverside\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
+              "raw": "{\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables, weigh bags, and load recycling bins.\",\n  \"tags\": [\"cleanup\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/listings/{{listingId}}",
@@ -338,7 +366,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables, weigh bags, and load recycling bins.\",\n  \"tags\": [\"riverside\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables, weigh bags, and load recycling bins.\",\n  \"tags\": [\"cleanup\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
             }
           ]
         },
@@ -354,7 +382,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n  \"title\": null\n}"
+              "raw": "{\n  \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/listings/{{listingId}}",
@@ -364,7 +392,7 @@
           },
           "response": [
             {
-              "name": "200 OK - Null/Omitted Fields Preserved",
+              "name": "200 OK - Omitted Fields Preserved",
               "status": "OK",
               "code": 200,
               "header": [
@@ -373,23 +401,31 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n  \"tags\": [\"riverside\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Riverside sorting shift - Morning\",\n  \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n  \"tags\": [\"cleanup\", \"sorting\", \"morning\"],\n  \"ownerId\": 1\n}"
             }
           ]
         },
         {
-          "name": "12. Search Volunteer Shift Listings by Tag (Mixed Case)",
+          "name": "12. Search Volunteer Shift Listings by Tag (Mixed Case, Paginated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/listings/search?tag=rIvErSiDe",
+              "raw": "{{baseUrl}}/api/listings/search?tag=ClEaNuP&page=0&size=10",
               "host": ["{{baseUrl}}"],
               "path": ["api", "listings", "search"],
               "query": [
                 {
                   "key": "tag",
-                  "value": "rIvErSiDe"
+                  "value": "ClEaNuP"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
                 }
               ]
             }
@@ -405,19 +441,29 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Riverside sorting shift - Morning\",\n    \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n    \"tags\": [\"riverside\", \"sorting\", \"morning\"],\n    \"ownerId\": 1\n  }\n]"
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"title\": \"Riverside sorting shift - Morning\",\n      \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n      \"tags\": [\"cleanup\", \"sorting\", \"morning\"],\n      \"ownerId\": 1\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
             }
           ]
         },
         {
-          "name": "13. Get Volunteer Shift Listings by Owner",
+          "name": "13. Get Volunteer Shift Listings by Owner (Paginated)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/listings/by-owner/{{profileId}}",
+              "raw": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=0&size=10",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings", "by-owner", "{{profileId}}"]
+              "path": ["api", "listings", "by-owner", "{{profileId}}"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
             }
           },
           "response": [
@@ -431,17 +477,96 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Riverside sorting shift - Morning\",\n    \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n    \"tags\": [\"riverside\", \"sorting\", \"morning\"],\n    \"ownerId\": 1\n  }\n]"
+              "body": "{\n  \"content\": [\n    {\n      \"id\": 1,\n      \"title\": \"Riverside sorting shift - Morning\",\n      \"description\": \"Sort collected recyclables and coordinate pickup trucks at Pier 4.\",\n      \"tags\": [\"cleanup\", \"sorting\", \"morning\"],\n      \"ownerId\": 1\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
             }
           ]
         }
       ]
     },
     {
-      "name": "Error & Edge-Case Examples",
+      "name": "Lab 03 Validation, Edge Cases & Errors",
       "item": [
         {
-          "name": "400 Bad Request - Create Profile Invalid Payload",
+          "name": "PATCH Empty Object {} (200 No-Op)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Clear Tags with [] (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tags\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings", "{{listingId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 Bad Request - PATCH Explicit Null Rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mission\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{profileId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "{{profileId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 400,\n  \"message\": \"mission must not be null when provided\",\n  \"path\": \"/api/profiles/1\",\n  \"errors\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "400 Bad Request - Create Profile Body Validation",
           "request": {
             "method": "POST",
             "header": [
@@ -452,7 +577,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"organizationName\": \"\",\n  \"email\": \"not-an-email\",\n  \"mission\": \"   \",\n  \"tags\": [\"\"]\n}"
+              "raw": "{\n  \"organizationName\": \"A\",\n  \"email\": \"not-an-email\",\n  \"mission\": \"Hi\",\n  \"tags\": [\"\"]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/profiles",
@@ -471,28 +596,19 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"path\": \"/api/profiles\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"message\": \"Validation failed\",\n  \"path\": \"/api/profiles\",\n  \"errors\": {\n    \"email\": \"must be a well-formed email address\"\n  }\n}"
             }
           ]
         },
         {
-          "name": "400 Bad Request - PATCH Blank Field",
+          "name": "400 Bad Request - Invalid Path ID (0)",
           "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"   \"\n}"
-            },
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/listings/{{listingId}}",
+              "raw": "{{baseUrl}}/api/profiles/0",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "listings", "{{listingId}}"]
+              "path": ["api", "profiles", "0"]
             }
           },
           "response": [
@@ -506,7 +622,78 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"path\": \"/api/listings/1\"\n}"
+              "body": "{\n  \"status\": 400,\n  \"message\": \"Validation failed\",\n  \"path\": \"/api/profiles/0\",\n  \"errors\": {\n    \"id\": \"must be greater than 0\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "400 Bad Request - Invalid Pagination (page=-1, size=101)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/listings?page=-1&size=101",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "listings"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "-1"
+                },
+                {
+                  "key": "size",
+                  "value": "101"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 400,\n  \"message\": \"Validation failed\",\n  \"path\": \"/api/listings\",\n  \"errors\": {\n    \"page\": \"must be greater than or equal to 0\",\n    \"size\": \"must be less than or equal to 100\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "400 Bad Request - Malformed JSON Body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ invalid json"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 400,\n  \"message\": \"Malformed request body\",\n  \"path\": \"/api/profiles\",\n  \"errors\": {}\n}"
             }
           ]
         },
@@ -532,12 +719,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"path\": \"/api/profiles/9999\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"message\": \"Organizer profile not found: 9999\",\n  \"path\": \"/api/profiles/9999\",\n  \"errors\": {}\n}"
             }
           ]
         },
         {
-          "name": "404 Not Found - Create Listing With Missing Owner",
+          "name": "404 Not Found - Create Listing With Unknown Owner",
           "request": {
             "method": "POST",
             "header": [
@@ -548,7 +735,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Riverside sorting shift\",\n  \"description\": \"Sort collected recyclables along the east bank.\",\n  \"tags\": [\"riverside\"],\n  \"ownerId\": 9999\n}"
+              "raw": "{\n  \"title\": \"Riverside sorting shift\",\n  \"description\": \"Saturday 09:00 at the east entrance\",\n  \"tags\": [\"cleanup\"],\n  \"ownerId\": 9999\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/listings",
@@ -567,9 +754,22 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"path\": \"/api/listings\"\n}"
+              "body": "{\n  \"status\": 404,\n  \"message\": \"Organizer profile not found: 9999\",\n  \"path\": \"/api/listings\",\n  \"errors\": {}\n}"
             }
           ]
+        },
+        {
+          "name": "405 Method Not Allowed - DELETE /api/profiles",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"]
+            }
+          },
+          "response": []
         },
         {
           "name": "409 Conflict - Duplicate Profile Email",
@@ -602,7 +802,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"path\": \"/api/profiles\"\n}"
+              "body": "{\n  \"status\": 409,\n  \"message\": \"Organizer profile email already exists: RIVER-TEAM@EXAMPLE.TEST\",\n  \"path\": \"/api/profiles\",\n  \"errors\": {}\n}"
             }
           ]
         }

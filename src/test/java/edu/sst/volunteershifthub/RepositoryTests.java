@@ -7,6 +7,10 @@ import edu.sst.volunteershifthub.repository.VolunteerShiftRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,24 +46,36 @@ class RepositoryTests {
     }
 
     @Test
-    void organizerFindDistinctByTagIsCaseInsensitiveAndDistinct() {
-        OrganizerProfile profile = new OrganizerProfile();
-        profile.setOrganizationName("River Cleanup Collective");
-        profile.setEmail("river-team@example.test");
-        profile.setMission("Organizes riverside cleanups");
-        profile.setTags(List.of("environment", "Environment", "water"));
-        organizerProfileRepository.saveAndFlush(profile);
+    void organizerFindDistinctByTagIsCaseInsensitiveDistinctAndPaginated() {
+        OrganizerProfile p1 = new OrganizerProfile();
+        p1.setOrganizationName("River Cleanup Collective");
+        p1.setEmail("river-team@example.test");
+        p1.setMission("Organizes riverside cleanups");
+        p1.setTags(List.of("environment", "Environment", "water"));
+        organizerProfileRepository.saveAndFlush(p1);
 
-        List<OrganizerProfile> matches = organizerProfileRepository.findDistinctByTag("EnViRoNmEnT");
-        List<OrganizerProfile> empty = organizerProfileRepository.findDistinctByTag("nonexistent");
+        OrganizerProfile p2 = new OrganizerProfile();
+        p2.setOrganizationName("Eco Guardians");
+        p2.setEmail("eco@example.test");
+        p2.setMission("Protects local watersheds");
+        p2.setTags(List.of("ENVIRONMENT"));
+        organizerProfileRepository.saveAndFlush(p2);
 
-        assertThat(matches).hasSize(1);
-        assertThat(matches.get(0).getOrganizationName()).isEqualTo("River Cleanup Collective");
-        assertThat(empty).isEmpty();
+        Pageable page0 = PageRequest.of(0, 1, Sort.by(Sort.Direction.ASC, "id"));
+        Page<OrganizerProfile> firstPage = organizerProfileRepository.findDistinctByTag("EnViRoNmEnT", page0);
+        Page<OrganizerProfile> empty = organizerProfileRepository.findDistinctByTag("nonexistent", page0);
+
+        assertThat(firstPage.getTotalElements()).isEqualTo(2);
+        assertThat(firstPage.getTotalPages()).isEqualTo(2);
+        assertThat(firstPage.getContent()).hasSize(1);
+        assertThat(firstPage.getContent().get(0).getOrganizationName()).isEqualTo("River Cleanup Collective");
+        assertThat(empty.getContent()).isEmpty();
+        assertThat(empty.getTotalElements()).isZero();
+        assertThat(empty.getTotalPages()).isZero();
     }
 
     @Test
-    void shiftFindDistinctByTagIsCaseInsensitiveAndDistinct() {
+    void shiftFindDistinctByTagIsCaseInsensitiveDistinctAndPaginated() {
         OrganizerProfile owner = new OrganizerProfile();
         owner.setOrganizationName("River Cleanup Collective");
         owner.setEmail("river-team@example.test");
@@ -67,23 +83,34 @@ class RepositoryTests {
         owner.setTags(List.of("environment"));
         owner = organizerProfileRepository.saveAndFlush(owner);
 
-        VolunteerShift shift = new VolunteerShift();
-        shift.setTitle("Riverside sorting shift");
-        shift.setDescription("Saturday 09:00 at the east entrance");
-        shift.setTags(List.of("cleanup", "Cleanup"));
-        shift.setOwner(owner);
-        volunteerShiftRepository.saveAndFlush(shift);
+        VolunteerShift shift1 = new VolunteerShift();
+        shift1.setTitle("Riverside sorting shift");
+        shift1.setDescription("Saturday 09:00 at the east entrance");
+        shift1.setTags(List.of("cleanup", "Cleanup"));
+        shift1.setOwner(owner);
+        volunteerShiftRepository.saveAndFlush(shift1);
 
-        List<VolunteerShift> matches = volunteerShiftRepository.findDistinctByTag("CLEANUP");
-        List<VolunteerShift> empty = volunteerShiftRepository.findDistinctByTag("other");
+        VolunteerShift shift2 = new VolunteerShift();
+        shift2.setTitle("Canal bank cleanup");
+        shift2.setDescription("Sunday 10:00 at the canal bridge");
+        shift2.setTags(List.of("CLEANUP"));
+        shift2.setOwner(owner);
+        volunteerShiftRepository.saveAndFlush(shift2);
 
-        assertThat(matches).hasSize(1);
-        assertThat(matches.get(0).getTitle()).isEqualTo("Riverside sorting shift");
-        assertThat(empty).isEmpty();
+        Pageable page0 = PageRequest.of(0, 1, Sort.by(Sort.Direction.ASC, "id"));
+        Page<VolunteerShift> matches = volunteerShiftRepository.findDistinctByTag("ClEaNuP", page0);
+        Page<VolunteerShift> empty = volunteerShiftRepository.findDistinctByTag("other", page0);
+
+        assertThat(matches.getTotalElements()).isEqualTo(2);
+        assertThat(matches.getTotalPages()).isEqualTo(2);
+        assertThat(matches.getContent()).hasSize(1);
+        assertThat(matches.getContent().get(0).getTitle()).isEqualTo("Riverside sorting shift");
+        assertThat(empty.getContent()).isEmpty();
+        assertThat(empty.getTotalElements()).isZero();
     }
 
     @Test
-    void shiftFindByOwnerIdReturnsOnlyOwnersShifts() {
+    void shiftFindByOwnerIdReturnsOnlyOwnersShiftsPaginated() {
         OrganizerProfile owner1 = new OrganizerProfile();
         owner1.setOrganizationName("River Cleanup Collective");
         owner1.setEmail("river-team@example.test");
@@ -112,9 +139,12 @@ class RepositoryTests {
         shift2.setOwner(owner2);
         volunteerShiftRepository.saveAndFlush(shift2);
 
-        List<VolunteerShift> owner1Shifts = volunteerShiftRepository.findByOwner_Id(owner1.getId());
-        assertThat(owner1Shifts).hasSize(1);
-        assertThat(owner1Shifts.get(0).getTitle()).isEqualTo("Riverside sorting shift");
-        assertThat(volunteerShiftRepository.findByOwner_Id(99999L)).isEmpty();
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "id"));
+        Page<VolunteerShift> owner1Shifts = volunteerShiftRepository.findByOwner_Id(owner1.getId(), pageable);
+
+        assertThat(owner1Shifts.getTotalElements()).isEqualTo(1);
+        assertThat(owner1Shifts.getContent()).hasSize(1);
+        assertThat(owner1Shifts.getContent().get(0).getTitle()).isEqualTo("Riverside sorting shift");
+        assertThat(volunteerShiftRepository.findByOwner_Id(99999L, pageable).getContent()).isEmpty();
     }
 }
